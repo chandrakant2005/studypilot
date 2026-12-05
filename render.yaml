@@ -1,0 +1,44 @@
+# Render Blueprint: deploys the API and the React site as two separate services.
+# Dashboard → New → Blueprint → pick this repo. Fill in the secrets when prompted.
+services:
+  - type: web
+    name: studypilot-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: MIN_SCORE
+        value: "0.6"
+      - key: MONGO_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLIENT_URL          # e.g. https://studypilot-web.onrender.com
+        sync: false
+
+  - type: web
+    name: studypilot-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL        # e.g. https://studypilot-api.onrender.com
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
